@@ -9,6 +9,7 @@ datasource db {
 model Freelancer {
   id            String   @id @default(uuid())
   email         String   @unique
+  passwordHash  String
   businessName  String
   createdAt     DateTime @default(now())
   clients       Client[]
