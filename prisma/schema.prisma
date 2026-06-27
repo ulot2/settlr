@@ -1,0 +1,67 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Freelancer {
+  id            String   @id @default(uuid())
+  email         String   @unique
+  businessName  String
+  createdAt     DateTime @default(now())
+  clients       Client[]
+}
+
+model Client {
+  id                String   @id @default(uuid())
+  freelancerId      String
+  freelancer        Freelancer @relation(fields: [freelancerId], references: [id])
+  name              String
+  email             String?
+  nombaAccountId    String   // virtual account ID returned by Nomba
+  nombaAccountNumber String  // the actual account number shown to the client
+  bankName          String?
+  createdAt         DateTime @default(now())
+  invoices          Invoice[]
+}
+
+model Invoice {
+  id              String   @id @default(uuid())
+  clientId        String
+  client          Client   @relation(fields: [clientId], references: [id])
+  description     String
+  expectedAmount  Decimal
+  amountReceived  Decimal  @default(0)
+  status          InvoiceStatus @default(PENDING)
+  dueDate         DateTime?
+  createdAt       DateTime @default(now())
+  transactions    Transaction[]
+}
+
+model Transaction {
+  id              String   @id @default(uuid())
+  invoiceId       String?
+  invoice         Invoice? @relation(fields: [invoiceId], references: [id])
+  clientId        String
+  nombaReference  String   @unique  // dedupe key — see webhook idempotency notes
+  amount          Decimal
+  type            TransactionType // EXACT, UNDERPAYMENT, OVERPAYMENT, UNMATCHED
+  rawPayload      Json     // store the full webhook payload for audit/debugging
+  createdAt       DateTime @default(now())
+}
+
+enum InvoiceStatus {
+  PENDING
+  PARTIALLY_PAID
+  PAID
+  OVERPAID
+}
+
+enum TransactionType {
+  EXACT
+  UNDERPAYMENT
+  OVERPAYMENT
+  UNMATCHED
+}
