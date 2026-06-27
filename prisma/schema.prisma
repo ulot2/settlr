@@ -44,7 +44,7 @@ model Transaction {
   id              String   @id @default(uuid())
   invoiceId       String?
   invoice         Invoice? @relation(fields: [invoiceId], references: [id])
-  clientId        String
+  clientId        String?
   nombaReference  String   @unique  // dedupe key — see webhook idempotency notes
   amount          Decimal
   type            TransactionType // EXACT, UNDERPAYMENT, OVERPAYMENT, UNMATCHED
