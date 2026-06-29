@@ -43,9 +43,12 @@ export default function ClientDetailCard({
       inv.transactions.map((tx) => ({
         ...tx,
         invoiceDesc: inv.description,
-      }))
+      })),
     )
-    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+    .sort(
+      (a, b) =>
+        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+    );
 
   return (
     <section className="space-y-4">
@@ -60,7 +63,10 @@ export default function ClientDetailCard({
               {selectedClientDetails.email || "No email address linked"}
             </p>
           </div>
-          <button onClick={onOpenAddInvoiceModal} className="btn-primary text-xs py-1.5 px-3">
+          <button
+            onClick={onOpenAddInvoiceModal}
+            className="btn-primary text-xs py-1.5 px-3"
+          >
             + Create Invoice
           </button>
         </div>
@@ -90,7 +96,9 @@ export default function ClientDetailCard({
                 </p>
                 <button
                   onClick={() => {
-                    navigator.clipboard.writeText(selectedClientDetails.nombaAccountNumber);
+                    navigator.clipboard.writeText(
+                      selectedClientDetails.nombaAccountNumber,
+                    );
                     alert("Account number copied to clipboard!");
                   }}
                   className="text-text-secondary hover:text-text-primary focus:outline-none"
@@ -112,33 +120,44 @@ export default function ClientDetailCard({
         {/* Running invoice list */}
         <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <h4 className="text-xs font-bold text-text-secondary uppercase tracking-wider">Invoices</h4>
-            <button onClick={onOpenAddInvoiceModal} className="text-xs text-brand hover:underline font-medium font-semibold">
+            <h4 className="text-xs font-bold text-text-secondary uppercase tracking-wider">
+              Invoices
+            </h4>
+            <button
+              onClick={onOpenAddInvoiceModal}
+              className="text-xs text-brand hover:underline font-medium"
+            >
               + Add Invoice
             </button>
           </div>
           <div className="space-y-2.5">
             {selectedClientDetails.invoices.length === 0 ? (
-              <p className="text-xs text-text-secondary italic">No invoices created for this client.</p>
+              <p className="text-xs text-text-secondary italic">
+                No invoices created for this client.
+              </p>
             ) : (
               selectedClientDetails.invoices.map((inv) => {
                 const expected = Number(inv.expectedAmount);
                 const received = Number(inv.amountReceived);
                 let statusText = "Pending";
-                let statusClass = "text-status-partial bg-status-partial/10 border-status-partial/20";
+                let statusClass =
+                  "text-status-partial bg-status-partial/10 border-status-partial/20";
                 let statusIcon = "•";
 
                 if (inv.status === "PAID") {
                   statusText = "Paid";
-                  statusClass = "text-status-paid bg-status-paid/10 border-status-paid/20";
+                  statusClass =
+                    "text-status-paid bg-status-paid/10 border-status-paid/20";
                   statusIcon = "✓";
                 } else if (inv.status === "PARTIALLY_PAID") {
                   statusText = "Partial";
-                  statusClass = "text-status-partial bg-status-partial/10 border-status-partial/20";
+                  statusClass =
+                    "text-status-partial bg-status-partial/10 border-status-partial/20";
                   statusIcon = "⚠";
                 } else if (inv.status === "OVERPAID") {
                   statusText = "Overpaid";
-                  statusClass = "text-status-overpaid bg-status-overpaid/10 border-status-overpaid/20";
+                  statusClass =
+                    "text-status-overpaid bg-status-overpaid/10 border-status-overpaid/20";
                   statusIcon = "+";
                 }
 
@@ -148,12 +167,17 @@ export default function ClientDetailCard({
                     className="bg-background-custom/30 border border-border-custom/50 rounded-md p-3 flex items-center justify-between text-xs"
                   >
                     <div>
-                      <p className="font-semibold text-text-primary">{inv.description}</p>
+                      <p className="font-semibold text-text-primary">
+                        {inv.description}
+                      </p>
                       <p className="text-text-secondary mt-1">
-                        Expected: ₦{expected.toLocaleString()} • Received: ₦{received.toLocaleString()}
+                        Expected: ₦{expected.toLocaleString()} • Received: ₦
+                        {received.toLocaleString()}
                       </p>
                     </div>
-                    <span className={`inline-flex items-center space-x-1 px-2 py-0.5 rounded-full font-semibold border ${statusClass}`}>
+                    <span
+                      className={`inline-flex items-center space-x-1 px-2 py-0.5 rounded-full font-semibold border ${statusClass}`}
+                    >
                       <span>{statusIcon}</span>
                       <span>{statusText}</span>
                     </span>
@@ -170,7 +194,9 @@ export default function ClientDetailCard({
             Matched Payments Ledger
           </h4>
           {matchedTransactions.length === 0 ? (
-            <p className="text-xs text-text-secondary italic">No transaction records matched yet.</p>
+            <p className="text-xs text-text-secondary italic">
+              No transaction records matched yet.
+            </p>
           ) : (
             <div className="space-y-3 border-l border-border-custom pl-4 ml-1">
               {matchedTransactions.map((tx) => {
@@ -181,11 +207,18 @@ export default function ClientDetailCard({
 
                 return (
                   <div key={tx.id} className="relative text-xs">
-                    <span className={`absolute -left-[21px] top-1.5 w-2 h-2 rounded-full ${txColor}`}></span>
+                    <span
+                      className={`absolute left-[-21px] top-1.5 w-2 h-2 rounded-full ${txColor}`}
+                    ></span>
                     <div className="flex justify-between">
-                      <p className="font-semibold text-text-primary">₦{Number(tx.amount).toLocaleString()} Received</p>
+                      <p className="font-semibold text-text-primary">
+                        ₦{Number(tx.amount).toLocaleString()} Received
+                      </p>
                       <span className="text-[10px] text-text-secondary">
-                        {new Date(tx.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
+                        {new Date(tx.createdAt).toLocaleDateString("en-US", {
+                          month: "short",
+                          day: "numeric",
+                        })}
                       </span>
                     </div>
                     <p className="text-text-secondary mt-0.5">

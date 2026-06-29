@@ -1,8 +1,12 @@
 import React, { useState } from "react";
 
 export default function ReconciliationChart() {
-  const [chartTimeline, setChartTimeline] = useState<"weekly" | "monthly">("monthly");
-  const [activeTooltipIndex, setActiveTooltipIndex] = useState<number | null>(null);
+  const [chartTimeline, setChartTimeline] = useState<"weekly" | "monthly">(
+    "monthly",
+  );
+  const [activeTooltipIndex, setActiveTooltipIndex] = useState<number | null>(
+    null,
+  );
 
   const weeklyDataPoints = [
     { label: "Mon", val: 120000, detail: "₦120K" },
@@ -114,11 +118,10 @@ export default function ReconciliationChart() {
       </div>
 
       {/* Spline Area Chart Representation */}
-      <div className="relative flex justify-center py-2 bg-background-custom/30 rounded-lg border border-border-custom/50">
+      <div className="relative flex justify-center py-2 bg-background-custom/30 rounded-lg border border-border-custom/50 w-full overflow-hidden">
         <svg
-          width={chartWidth}
-          height={chartHeight}
-          className="overflow-visible"
+          viewBox={`0 0 ${chartWidth} ${chartHeight}`}
+          className="w-full h-auto max-w-xl overflow-visible"
         >
           <defs>
             <linearGradient id="chartGradient" x1="0" y1="0" x2="0" y2="1">
@@ -203,11 +206,13 @@ export default function ReconciliationChart() {
         {/* Floating Tooltip Box */}
         {activeTooltipIndex !== null && coords[activeTooltipIndex] && (
           <div
-            style={{
-              left: coords[activeTooltipIndex].x - 65,
-              top: coords[activeTooltipIndex].y - 48,
-            }}
-            className="absolute bg-surface border border-brand/50 rounded px-2.5 py-1 text-center shadow-lg pointer-events-none transition-all duration-200 z-10"
+            style={
+              {
+                "--tooltip-x": `${coords[activeTooltipIndex].x - 65}px`,
+                "--tooltip-y": `${coords[activeTooltipIndex].y - 48}px`,
+              } as React.CSSProperties
+            }
+            className="reconciliation-tooltip"
           >
             <p className="text-[9px] text-text-secondary uppercase font-bold tracking-wider">
               Settled

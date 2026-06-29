@@ -173,3 +173,44 @@ body {
   animation-delay: 500ms;
 }
 
+/* Custom Scrollbar Styles */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border-custom) var(--color-background-custom);
+}
+
+/* Webkit Scrollbar Styling (Chrome, Safari, Edge, Opera) */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-background-custom);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-border-custom);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-brand);
+}
+
+/* Reconciliation Chart Tooltip */
+.reconciliation-tooltip {
+  position: absolute;
+  left: var(--tooltip-x);
+  top: var(--tooltip-y);
+  background-color: var(--color-surface);
+  border: 1px solid rgba(16, 185, 129, 0.5); /* brand/50 */
+  border-radius: 0.25rem;
+  padding: 0.25rem 0.625rem;
+  text-align: center;
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+  pointer-events: none;
+  transition: all 0.2s ease;
+  z-index: 10;
+}
+

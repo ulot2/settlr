@@ -20,7 +20,7 @@ export default function DashboardSidebar({
   onCreateQuickInvoiceClick,
 }: DashboardSidebarProps) {
   return (
-    <aside className="w-80 border-l border-border-custom/50 bg-surface/40 p-6 space-y-6 overflow-y-auto shrink-0 select-none hidden lg:block">
+    <aside className="w-full lg:w-80 border-t lg:border-t-0 lg:border-l border-border-custom/50 bg-surface/40 p-6 space-y-6 shrink-0 select-none block">
       {/* Freelancer Profile summary card */}
       <div className="card-panel p-4 flex flex-col items-center text-center space-y-3 bg-gradient-to-b from-border-custom/30 to-transparent relative overflow-hidden">
         <div className="w-14 h-14 rounded-full bg-brand/20 border-2 border-brand flex items-center justify-center text-lg font-black text-brand shadow-inner shadow-brand/20">

@@ -1,37 +1,37 @@
 "use client";
 
-import React, { useState, useEffect, Suspense } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import React, { useState, Suspense } from "react";
+import { useSearchParams } from "next/navigation";
+import { signIn } from "next-auth/react";
+import { HugeiconsIcon } from "@hugeicons/react";
+import { GoogleIcon } from "@hugeicons/core-free-icons";
 
 function LoginContent() {
-  const router = useRouter();
   const searchParams = useSearchParams();
-  const redirectPath = searchParams.get("from") || "/";
+  const callbackUrl = searchParams.get("callbackUrl") || "/";
+  const error = searchParams.get("error");
 
-  // Form states
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
-  // Auto-fill demo credentials in dev/sandbox
-  const handleQuickFill = () => {
-    setEmail("freelancer@example.com");
-    setPassword("password123");
-    setError(null);
-  };
-
-  const handleLogin = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!email || !password) {
-      setError("Please fill in all fields.");
-      return;
-    }
+  const handleGoogleSignIn = () => {
     setLoading(true);
-    setTimeout(() => {
-      router.push(redirectPath);
-    }, 500);
+    signIn("google", { callbackUrl });
   };
+
+  // Map NextAuth error codes to user-friendly messages
+  const getErrorMessage = (errorCode: string | null): string | null => {
+    if (!errorCode) return null;
+    const errorMessages: Record<string, string> = {
+      OAuthSignin: "Error starting the sign-in flow. Please try again.",
+      OAuthCallback: "Error completing the sign-in. Please try again.",
+      OAuthAccountNotLinked:
+        "This email is already linked to another account.",
+      Default: "An unexpected error occurred. Please try again.",
+    };
+    return errorMessages[errorCode] || errorMessages.Default;
+  };
+
+  const errorMessage = getErrorMessage(error);
 
   return (
     <div className="min-h-screen w-full flex items-center justify-center bg-background-custom relative overflow-hidden px-4 select-none">
@@ -61,75 +61,37 @@ function LoginContent() {
             Sign In to Dashboard
           </h2>
 
-          {error && (
+          {errorMessage && (
             <div className="text-xs border border-status-unmatched/25 bg-status-unmatched/5 text-status-unmatched px-3.5 py-3 rounded-lg flex items-center space-x-2 animate-shake">
               <span className="font-bold">⚠️</span>
-              <p className="font-semibold">{error}</p>
+              <p className="font-semibold">{errorMessage}</p>
             </div>
           )}
 
-          <form onSubmit={handleLogin} className="space-y-4">
-            {/* Email field */}
-            <div className="space-y-1.5">
-              <label htmlFor="email" className="text-[10px] uppercase font-bold tracking-wider text-text-secondary">
-                Freelancer Email
-              </label>
-              <input
-                id="email"
-                type="email"
-                required
-                disabled={loading}
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@example.com"
-                className="w-full bg-background-custom/60 border border-border-custom rounded-lg px-3.5 py-2.5 text-xs text-text-primary focus:outline-none focus:border-brand/70 placeholder:text-text-secondary/40 transition-colors"
-              />
-            </div>
+          {/* Google Sign-In Button */}
+          <button
+            onClick={handleGoogleSignIn}
+            disabled={loading}
+            className="w-full btn-primary text-xs font-bold py-3 rounded-lg flex items-center justify-center space-x-3 active:scale-[0.98] transition-all hover:brightness-110 disabled:opacity-60 disabled:cursor-not-allowed"
+          >
+            {loading ? (
+              <>
+                <span className="w-3.5 h-3.5 border-2 border-background-custom border-t-transparent rounded-full animate-spin"></span>
+                <span>Redirecting to Google...</span>
+              </>
+            ) : (
+              <>
+                <HugeiconsIcon icon={GoogleIcon} size={16} />
+                <span>Continue with Google</span>
+              </>
+            )}
+          </button>
 
-            {/* Password field */}
-            <div className="space-y-1.5">
-              <label htmlFor="password" className="text-[10px] uppercase font-bold tracking-wider text-text-secondary">
-                Password
-              </label>
-              <input
-                id="password"
-                type="password"
-                required
-                disabled={loading}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
-                className="w-full bg-background-custom/60 border border-border-custom rounded-lg px-3.5 py-2.5 text-xs text-text-primary focus:outline-none focus:border-brand/70 placeholder:text-text-secondary/40 transition-colors"
-              />
-            </div>
-
-            {/* Sign in Button */}
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full btn-primary text-xs font-bold py-2.5 mt-2 rounded-lg flex items-center justify-center space-x-2 active:scale-[0.98] transition-transform"
-            >
-              {loading ? (
-                <>
-                  <span className="w-3.5 h-3.5 border-2 border-background-custom border-t-transparent rounded-full animate-spin"></span>
-                  <span>Signing In...</span>
-                </>
-              ) : (
-                <span>Sign In</span>
-              )}
-            </button>
-          </form>
-
-          {/* Quick Demo Assist */}
+          {/* Footer note */}
           <div className="border-t border-border-custom/30 pt-4 flex flex-col items-center space-y-2">
-            <p className="text-[10px] text-text-secondary font-medium">Testing in the sandbox?</p>
-            <button
-              onClick={handleQuickFill}
-              type="button"
-              className="text-xs text-brand hover:underline font-semibold flex items-center space-x-1"
-            >
-              <span>⚡ Click to quick-fill demo credentials</span>
-            </button>
+            <p className="text-[10px] text-text-secondary font-medium text-center leading-relaxed">
+              By signing in, you agree to Settlr&apos;s Terms of Service and Privacy Policy.
+            </p>
           </div>
         </div>
       </div>

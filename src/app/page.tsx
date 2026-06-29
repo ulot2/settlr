@@ -207,13 +207,13 @@ export default function DashboardPage() {
   const autoMatchRate = 100;
 
   return (
-    <div className="flex-1 flex flex-col h-screen overflow-hidden">
+    <div className="flex-1 flex flex-col">
       <DashboardHeader />
 
       {/* Main double column dashboard panel */}
-      <div className="flex-1 flex overflow-hidden">
+      <div className="flex-1 flex flex-col lg:flex-row">
         {/* Left Side: Dynamic Metrics, Chart, Ledger Table */}
-        <main className="flex-1 overflow-y-auto p-6 space-y-6 scrollbar-thin">
+        <div className="flex-1 p-6 space-y-6">
           <MetricCards
             totalOutstanding={totalOutstanding}
             totalReconciled={totalReconciled}
@@ -233,7 +233,7 @@ export default function DashboardPage() {
             activeClientsCount={clients.length}
             unmatchedCount={unmatchedTransactions.length}
           />
-        </main>
+        </div>
 
         <DashboardSidebar
           usdRate={usdRate}

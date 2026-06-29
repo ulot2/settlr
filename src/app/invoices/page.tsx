@@ -18,95 +18,98 @@ interface Invoice {
   };
 }
 
+const now = Date.now();
+const MOCK_INVOICES: Invoice[] = [
+  {
+    id: "invoice-1-1",
+    clientId: "client-1",
+    description: "Q2 Web Design Phase 2",
+    expectedAmount: "500000",
+    amountReceived: "500000",
+    status: "PAID",
+    dueDate: new Date(now + 86400000 * 5).toISOString(),
+    createdAt: new Date(now).toISOString(),
+    client: {
+      name: "Acme Corp Ltd",
+      nombaAccountNumber: "9912345678"
+    }
+  },
+  {
+    id: "invoice-1-2",
+    clientId: "client-1",
+    description: "SEO Optimization Monthly",
+    expectedAmount: "500000",
+    amountReceived: "500000",
+    status: "PAID",
+    dueDate: new Date(now + 86400000 * 10).toISOString(),
+    createdAt: new Date(now - 86400000 * 5).toISOString(),
+    client: {
+      name: "Acme Corp Ltd",
+      nombaAccountNumber: "9912345678"
+    }
+  },
+  {
+    id: "invoice-2-1",
+    clientId: "client-2",
+    description: "Brand Identity Design",
+    expectedAmount: "400000",
+    amountReceived: "400000",
+    status: "PAID",
+    dueDate: new Date(now).toISOString(),
+    createdAt: new Date(now - 86400000).toISOString(),
+    client: {
+      name: "Devon Agency",
+      nombaAccountNumber: "9987654321"
+    }
+  },
+  {
+    id: "invoice-3-1",
+    clientId: "client-3",
+    description: "Illustration Mockups",
+    expectedAmount: "300000",
+    amountReceived: "180000",
+    status: "PARTIALLY_PAID",
+    dueDate: new Date(now).toISOString(),
+    createdAt: new Date(now - 86400000 * 3).toISOString(),
+    client: {
+      name: "Sarah Jenkins (Design)",
+      nombaAccountNumber: "9955443322"
+    }
+  },
+  {
+    id: "invoice-1-3",
+    clientId: "client-1",
+    description: "API Development Sprint",
+    expectedAmount: "200000",
+    amountReceived: "0",
+    status: "PENDING",
+    dueDate: new Date(now - 86400000 * 2).toISOString(),
+    createdAt: new Date(now - 86400000 * 8).toISOString(),
+    client: {
+      name: "Acme Corp Ltd",
+      nombaAccountNumber: "9912345678"
+    }
+  },
+  {
+    id: "invoice-3-2",
+    clientId: "client-3",
+    description: "Color Palette Selection",
+    expectedAmount: "40000",
+    amountReceived: "0",
+    status: "PENDING",
+    dueDate: new Date(now).toISOString(),
+    createdAt: new Date(now - 86400000 * 30).toISOString(),
+    client: {
+      name: "Sarah Jenkins (Design)",
+      nombaAccountNumber: "9955443322"
+    }
+  }
+];
+
 export default function InvoicesPage() {
   const router = useRouter();
 
-  const [invoices, setInvoices] = useState<Invoice[]>([
-    {
-      id: "invoice-1-1",
-      clientId: "client-1",
-      description: "Q2 Web Design Phase 2",
-      expectedAmount: "500000",
-      amountReceived: "500000",
-      status: "PAID",
-      dueDate: new Date(Date.now() + 86400000 * 5).toISOString(),
-      createdAt: new Date().toISOString(),
-      client: {
-        name: "Acme Corp Ltd",
-        nombaAccountNumber: "9912345678"
-      }
-    },
-    {
-      id: "invoice-1-2",
-      clientId: "client-1",
-      description: "SEO Optimization Monthly",
-      expectedAmount: "500000",
-      amountReceived: "500000",
-      status: "PAID",
-      dueDate: new Date(Date.now() + 86400000 * 10).toISOString(),
-      createdAt: new Date(Date.now() - 86400000 * 5).toISOString(),
-      client: {
-        name: "Acme Corp Ltd",
-        nombaAccountNumber: "9912345678"
-      }
-    },
-    {
-      id: "invoice-2-1",
-      clientId: "client-2",
-      description: "Brand Identity Design",
-      expectedAmount: "400000",
-      amountReceived: "400000",
-      status: "PAID",
-      dueDate: new Date().toISOString(),
-      createdAt: new Date(Date.now() - 86400000).toISOString(),
-      client: {
-        name: "Devon Agency",
-        nombaAccountNumber: "9987654321"
-      }
-    },
-    {
-      id: "invoice-3-1",
-      clientId: "client-3",
-      description: "Illustration Mockups",
-      expectedAmount: "300000",
-      amountReceived: "180000",
-      status: "PARTIALLY_PAID",
-      dueDate: new Date().toISOString(),
-      createdAt: new Date(Date.now() - 86400000 * 3).toISOString(),
-      client: {
-        name: "Sarah Jenkins (Design)",
-        nombaAccountNumber: "9955443322"
-      }
-    },
-    {
-      id: "invoice-1-3",
-      clientId: "client-1",
-      description: "API Development Sprint",
-      expectedAmount: "200000",
-      amountReceived: "0",
-      status: "PENDING",
-      dueDate: new Date(Date.now() - 86400000 * 2).toISOString(),
-      createdAt: new Date(Date.now() - 86400000 * 8).toISOString(),
-      client: {
-        name: "Acme Corp Ltd",
-        nombaAccountNumber: "9912345678"
-      }
-    },
-    {
-      id: "invoice-3-2",
-      clientId: "client-3",
-      description: "Color Palette Selection",
-      expectedAmount: "40000",
-      amountReceived: "0",
-      status: "PENDING",
-      dueDate: new Date().toISOString(),
-      createdAt: new Date(Date.now() - 86400000 * 30).toISOString(),
-      client: {
-        name: "Sarah Jenkins (Design)",
-        nombaAccountNumber: "9955443322"
-      }
-    }
-  ]);
+  const [invoices, setInvoices] = useState<Invoice[]>(MOCK_INVOICES);
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 

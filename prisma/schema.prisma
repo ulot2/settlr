@@ -6,51 +6,91 @@ datasource db {
   provider = "postgresql"
 }
 
-model Freelancer {
-  id            String   @id @default(uuid())
-  email         String   @unique
-  passwordHash  String
-  businessName  String
-  createdAt     DateTime @default(now())
+model User {
+  id            String    @id @default(uuid())
+  name          String?
+  email         String?   @unique
+  emailVerified DateTime?
+  image         String?
+  businessName  String?
+  createdAt     DateTime  @default(now())
+  accounts      Account[]
+  sessions      Session[]
   clients       Client[]
 }
 
+model Account {
+  id                String  @id @default(uuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(uuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
 model Client {
-  id                String   @id @default(uuid())
-  freelancerId      String
-  freelancer        Freelancer @relation(fields: [freelancerId], references: [id])
-  name              String
-  email             String?
-  nombaAccountId    String   // virtual account ID returned by Nomba
-  nombaAccountNumber String  // the actual account number shown to the client
-  bankName          String?
-  createdAt         DateTime @default(now())
-  invoices          Invoice[]
+  id                 String    @id @default(uuid())
+  userId             String
+  user               User      @relation(fields: [userId], references: [id])
+  name               String
+  email              String?
+  nombaAccountId     String // virtual account ID returned by Nomba
+  nombaAccountNumber String // the actual account number shown to the client
+  bankName           String?
+  createdAt          DateTime  @default(now())
+  invoices           Invoice[]
 }
 
 model Invoice {
-  id              String   @id @default(uuid())
-  clientId        String
-  client          Client   @relation(fields: [clientId], references: [id])
-  description     String
-  expectedAmount  Decimal
-  amountReceived  Decimal  @default(0)
-  status          InvoiceStatus @default(PENDING)
-  dueDate         DateTime?
-  createdAt       DateTime @default(now())
-  transactions    Transaction[]
+  id             String        @id @default(uuid())
+  clientId       String
+  client         Client        @relation(fields: [clientId], references: [id])
+  description    String
+  expectedAmount Decimal
+  amountReceived Decimal       @default(0)
+  status         InvoiceStatus @default(PENDING)
+  dueDate        DateTime?
+  createdAt      DateTime      @default(now())
+  transactions   Transaction[]
 }
 
 model Transaction {
-  id              String   @id @default(uuid())
-  invoiceId       String?
-  invoice         Invoice? @relation(fields: [invoiceId], references: [id])
-  clientId        String?
-  nombaReference  String   @unique  // dedupe key — see webhook idempotency notes
-  amount          Decimal
-  type            TransactionType // EXACT, UNDERPAYMENT, OVERPAYMENT, UNMATCHED
-  rawPayload      Json     // store the full webhook payload for audit/debugging
-  createdAt       DateTime @default(now())
+  id             String          @id @default(uuid())
+  invoiceId      String?
+  invoice        Invoice?        @relation(fields: [invoiceId], references: [id])
+  clientId       String?
+  nombaReference String          @unique
+  amount         Decimal
+  type           TransactionType // EXACT, UNDERPAYMENT, OVERPAYMENT, UNMATCHED
+  rawPayload     Json
+  createdAt      DateTime        @default(now())
 }
 
 enum InvoiceStatus {

@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useSession, signOut } from "next-auth/react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
   DashboardSquare01Icon,
@@ -14,14 +15,16 @@ import {
   Logout01Icon
 } from "@hugeicons/core-free-icons";
 
-export default function Sidebar() {
+interface SidebarProps {
+  isOpen: boolean;
+  onClose: () => void;
+}
+
+export default function Sidebar({ isOpen, onClose }: SidebarProps) {
   const pathname = usePathname();
-  const [unmatchedCount, setUnmatchedCount] = useState<number>(2);
+  const { data: session } = useSession();
+  const [unmatchedCount] = useState<number>(2);
   const [isMenubarOpen, setIsMenubarOpen] = useState<boolean>(true);
-  const [freelancer, setFreelancer] = useState<{ email: string; businessName: string } | null>({
-    email: "freelancer@example.com",
-    businessName: "Settlr Demo Business"
-  });
 
   // If we are on the login page, do not render the sidebar at all
   if (pathname === "/login") {
@@ -29,8 +32,21 @@ export default function Sidebar() {
   }
 
   const handleLogout = () => {
-    window.location.href = "/login";
+    signOut({ callbackUrl: "/login" });
   };
+
+  // Derive user display info from session
+  const userName = session?.user?.name || session?.user?.email || "User";
+  const userEmail = session?.user?.email || "";
+  const businessName = session?.user?.businessName || "My Workspace";
+
+  // Build initials from the user's name or email
+  const initials = userName
+    .split(" ")
+    .map((part) => part[0])
+    .join("")
+    .toUpperCase()
+    .slice(0, 2);
 
   const menuItems = [
     {
@@ -57,7 +73,9 @@ export default function Sidebar() {
   ];
 
   return (
-    <aside className="w-60 bg-surface border-r border-border-custom flex flex-col h-screen sticky top-0 text-text-secondary select-none">
+    <aside className={`w-60 bg-surface border-r border-border-custom flex flex-col h-screen fixed lg:sticky top-0 left-0 z-50 text-text-secondary select-none transition-transform duration-300 ${
+      isOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
+    }`}>
       {/* Brand Header */}
       <div className="p-5 border-b border-border-custom/50 flex items-center justify-between">
         <div className="flex items-center space-x-2.5">
@@ -69,7 +87,19 @@ export default function Sidebar() {
             <p className="text-[9px] text-text-secondary uppercase tracking-widest font-bold">Payment Ops</p>
           </div>
         </div>
-        <div className="flex items-center space-x-1.5 bg-brand/10 border border-brand/20 px-2 py-0.5 rounded-full">
+
+        {/* Close button (mobile only) */}
+        <button
+          onClick={onClose}
+          className="lg:hidden p-1 text-text-secondary hover:text-text-primary focus:outline-none flex items-center justify-center"
+          aria-label="Close Sidebar"
+        >
+          <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+
+        <div className="hidden lg:flex items-center space-x-1.5 bg-brand/10 border border-brand/20 px-2 py-0.5 rounded-full">
           <span className="w-1.5 h-1.5 rounded-full bg-brand animate-pulse"></span>
           <span className="text-[8px] font-bold text-brand uppercase tracking-wider">Dev</span>
         </div>
@@ -102,6 +132,7 @@ export default function Sidebar() {
                   <Link
                     key={item.name}
                     href={item.href}
+                    onClick={onClose}
                     className={`flex items-center justify-between px-2.5 py-2 rounded-md text-xs font-semibold transition-all group ${
                       isActive
                         ? "bg-brand text-background-custom font-bold"
@@ -143,11 +174,11 @@ export default function Sidebar() {
       </div>
 
       {/* Active Workspace / Profile Badge */}
-      {freelancer && (
+      {session?.user && (
         <div className="mx-4 mb-2 p-3 bg-background-custom/50 border border-border-custom/40 rounded-lg text-left">
           <p className="text-[9px] text-text-secondary font-bold uppercase tracking-wider">Active Workspace</p>
-          <p className="text-xs font-bold text-text-primary mt-1 truncate">{freelancer.businessName}</p>
-          <p className="text-[10px] text-text-secondary truncate">{freelancer.email}</p>
+          <p className="text-xs font-bold text-text-primary mt-1 truncate">{businessName}</p>
+          <p className="text-[10px] text-text-secondary truncate">{userEmail}</p>
         </div>
       )}
 

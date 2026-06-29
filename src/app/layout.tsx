@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import Sidebar from "@/components/Sidebar";
+import AppLayout from "@/components/AppLayout";
+import Providers from "@/components/Providers";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -14,11 +15,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="h-full antialiased">
-      <body className="min-h-screen bg-background-custom text-text-primary font-sans flex antialiased">
-        <Sidebar />
-        <main className="flex-1 flex flex-col h-screen overflow-y-auto">
-          {children}
-        </main>
+      <body className="h-full bg-background-custom text-text-primary font-sans antialiased">
+        <Providers>
+          <AppLayout>{children}</AppLayout>
+        </Providers>
       </body>
     </html>
   );
